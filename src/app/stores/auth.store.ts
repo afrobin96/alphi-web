@@ -1,4 +1,4 @@
-import { computed, effect, inject, Injectable, PLATFORM_ID, signal } from "@angular/core";
+import { computed, inject, Injectable, PLATFORM_ID, signal } from "@angular/core";
 import { isPlatformBrowser } from '@angular/common';
 import { UserData } from "../interfaces/user.interface";
 
@@ -12,14 +12,23 @@ export class AuthStore {
   private usersig = signal<UserData | null>(null);
 
   constructor(){
-    effect(() => {
-      if(isPlatformBrowser(this.platformId)){
-        const token = localStorage.getItem('token');
-        const user = localStorage.getItem('user');
-        this.tokenSig.set(token);
-        this.usersig.set(user ? JSON.parse(user) : null);
+    // Hidratar de forma síncrona: los guards ya ven la sesión en el primer render
+    if (isPlatformBrowser(this.platformId)) {
+      const token = localStorage.getItem('token');
+      const rawUser = localStorage.getItem('user');
+
+      let user: UserData | null = null;
+      try {
+        user = rawUser ? (JSON.parse(rawUser) as UserData) : null;
+      } catch {
+        // JSON corrupto: se descarta la sesión
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
       }
-    });
+
+      this.tokenSig.set(user ? token : null);
+      this.usersig.set(user);
+    }
   }
 
   readonly isAuthenticated = computed(()=> !!this.tokenSig());

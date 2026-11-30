@@ -20,6 +20,10 @@ import { Learner } from './pages/learner/learner';
 import { Dashboard as LearnerDashboard } from './components/learner/dashboard/dashboard';
 import { learnerGuard } from './guards/learner.guard';
 import { InstructionalGenerator } from './components/learner/instructional-generator/instructional-generator';
+import { Superadmin } from './pages/superadmin/superadmin';
+import { superadminGuard } from './guards/superadmin.guard';
+import { SuperadminDashboard } from './components/superadmin/dashboard/dashboard';
+import { SuperadminAccounts } from './components/superadmin/accounts/accounts';
 
 export const routes: Routes = [
   { path: '', component: Home },
@@ -59,6 +63,17 @@ export const routes: Routes = [
     children: [
       { path: 'dashboard', component: LearnerDashboard },
       { path: 'generator', component: InstructionalGenerator },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+    ],
+  },
+  // Superadmin
+  {
+    path: 'superadmin',
+    component: Superadmin,
+    canActivate: [superadminGuard],
+    children: [
+      { path: 'dashboard', component: SuperadminDashboard },
+      { path: 'accounts', component: SuperadminAccounts },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ],
   },

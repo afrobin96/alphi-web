@@ -6,6 +6,9 @@ import { Router, RouterLink } from '@angular/router';
 import { Loader } from '../../components/shared/loader/loader';
 import { Alert } from '../../components/shared/alert/alert';
 import { AlertService } from '../../services/shared/alert';
+import { roleHome } from '../../guards/role-home';
+import { LoginData } from '../../interfaces/login.interface';
+
 
 @Component({
   selector: 'app-login',
@@ -37,18 +40,14 @@ export class Login {
     this.error.set('');
 
     this.authService.login(username!, password!).subscribe({
-      next: (res) => {
+      next: (res: LoginData) => {
         this.authStore.setAuth(res.access_token, res.user);
         this.isLoading=false;
         // Redirect según rol
-        if (res.user.role === 'learner') {
-          this.router.navigateByUrl('/learner');
-        } else {
-          this.router.navigateByUrl('/admin');
-        }
+        this.router.navigateByUrl(roleHome(res.user.role));
       },
       error: (err) => {
-        this.error.set(err.error?.mesasage || 'Error al iniciar sesión');
+        this.error.set(err.error?.message || 'Error al iniciar sesión');
         this.alertService.show('danger', this.error());
         this.isLoading=false;
       }

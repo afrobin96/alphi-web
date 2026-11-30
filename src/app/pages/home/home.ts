@@ -93,6 +93,7 @@ export class Home {
 
   // Lógica para scroll del slider
   scrollLeft() {
+    console.log('entre');
     const el = this.slider()?.nativeElement;
     if (el) el.scrollBy({ left: -400, behavior: 'smooth' });
   }
